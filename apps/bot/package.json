@@ -1,0 +1,27 @@
+{
+  "name": "bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc --project tsconfig.json",
+    "typecheck": "tsc --project tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@ticketing-lab/config": "workspace:*",
+    "@ticketing-lab/shared": "workspace:*",
+    "@ticketing-lab/types": "workspace:*",
+    "bullmq": "^5.46.1",
+    "dotenv": "^16.4.7",
+    "ioredis": "^5.6.1",
+    "pino": "^9.6.0",
+    "playwright": "^1.51.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

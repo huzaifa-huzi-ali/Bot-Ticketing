@@ -1,0 +1,13 @@
+# Normalize line endings to LF in the repo; Git will handle working tree conversion if configured.
+* text=auto eol=lf
+
+# Keep executable text files consistent
+*.sh text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf

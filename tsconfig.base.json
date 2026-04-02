@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM"],
+    "strict": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "baseUrl": ".",
+    "paths": {
+      "@ticketing-lab/shared/*": ["packages/shared/*"],
+      "@ticketing-lab/types": ["packages/types/src/index.ts"],
+      "@ticketing-lab/config": ["packages/config/src/index.ts"]
+    }
+  }
+}

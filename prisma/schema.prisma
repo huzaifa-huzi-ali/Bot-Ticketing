@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  BLOCKED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  BLOCKED
+  FAILED
+}
+
+enum TicketStatus {
+  AVAILABLE
+  BOOKED
+  TRANSFERRED
+  CANCELLED
+}
+
+enum CaptchaStatus {
+  PENDING
+  PASSED
+  FAILED
+}
+
+enum AlertSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model User {
+  id             String          @id @default(cuid())
+  name           String
+  email          String          @unique
+  passwordHash   String
+  accountStatus  AccountStatus   @default(ACTIVE)
+  createdAt      DateTime        @default(now())
+  bookings       Booking[]
+  ownedTickets   Ticket[]
+  sessions       Session[]
+  securityLogs   SecurityLog[]
+  captchaEvents  CaptchaChallenge[]
+  relatedAlerts  AdminAlert[]
+  sentTransfers  Transfer[]      @relation("sentTransfers")
+  receivedTransfers Transfer[]   @relation("receivedTransfers")
+}
+
+model Event {
+  id               String    @id @default(cuid())
+  title            String
+  venue            String
+  eventDate        DateTime
+  totalTickets     Int
+  availableTickets Int
+  tickets          Ticket[]
+  bookings         Booking[]
+}
+
+model Ticket {
+  id             String       @id @default(cuid())
+  eventId        String
+  ownerUserId    String
+  status         TicketStatus @default(AVAILABLE)
+  bookedAt       DateTime?
+  transferredAt  DateTime?
+  event          Event        @relation(fields: [eventId], references: [id])
+  owner          User         @relation(fields: [ownerUserId], references: [id])
+  transfers      Transfer[]
+}
+
+model Booking {
+  id            String        @id @default(cuid())
+  userId        String
+  eventId       String
+  quantity      Int
+  bookingStatus BookingStatus @default(PENDING)
+  createdAt     DateTime      @default(now())
+  user          User          @relation(fields: [userId], references: [id])
+  event         Event         @relation(fields: [eventId], references: [id])
+}
+
+model Transfer {
+  id          String   @id @default(cuid())
+  ticketId    String
+  fromUserId  String
+  toUserId    String
+  createdAt   DateTime @default(now())
+  ticket      Ticket   @relation(fields: [ticketId], references: [id])
+  fromUser    User     @relation("sentTransfers", fields: [fromUserId], references: [id])
+  toUser      User     @relation("receivedTransfers", fields: [toUserId], references: [id])
+}
+
+model Session {
+  id                String   @id @default(cuid())
+  userId            String
+  sessionToken      String   @unique
+  deviceFingerprint String
+  ipLabel           String
+  createdAt         DateTime @default(now())
+  user              User     @relation(fields: [userId], references: [id])
+}
+
+model SecurityLog {
+  id                String   @id @default(cuid())
+  userId            String?
+  eventType         String
+  ipLabel           String
+  deviceFingerprint String
+  endpoint          String
+  timestamp         DateTime @default(now())
+  riskScore         Int      @default(0)
+  user              User?    @relation(fields: [userId], references: [id])
+}
+
+model CaptchaChallenge {
+  id              String        @id @default(cuid())
+  userId          String?
+  triggeredReason String
+  status          CaptchaStatus @default(PENDING)
+  timestamp       DateTime      @default(now())
+  user            User?         @relation(fields: [userId], references: [id])
+}
+
+model RateLimitCounter {
+  id          String   @id @default(cuid())
+  keyName     String
+  keyValue    String
+  counter     Int      @default(0)
+  windowStart DateTime
+}
+
+model AdminAlert {
+  id            String        @id @default(cuid())
+  alertType     String
+  severity      AlertSeverity
+  relatedUserId String?
+  description   String
+  createdAt     DateTime      @default(now())
+  relatedUser   User?         @relation(fields: [relatedUserId], references: [id])
+}
+
+model ExperimentRun {
+  id           String   @id @default(cuid())
+  runName      String
+  scenarioType String
+  startedAt    DateTime @default(now())
+  endedAt      DateTime?
+  notes        String?
+}
